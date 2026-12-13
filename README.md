@@ -1,6 +1,6 @@
-# Competitive Employment after TBI — Admission Predictor
+# Competitive Employment after TBI: Admission Predictor
 
-A self-contained web calculator that estimates the probability of **return to competitive employment one year after traumatic brain injury (TBI)** from fourteen variables available at rehabilitation admission. It runs in the browser, stores nothing, and transmits nothing.
+A self-contained web calculator that estimates the probability of **return to competitive employment one year after traumatic brain injury (TBI)** from seven variables available at rehabilitation admission. It runs in the browser, stores nothing, and transmits nothing.
 
 **Live calculator:** https://shaanpatel2403-sys.github.io/TBI-employment-calculator/
 
@@ -10,9 +10,9 @@ A self-contained web calculator that estimates the probability of **return to co
 
 ## What it does
 
-Enter the admission-available inputs and the calculator returns the **predicted probability** of one-year competitive employment against the cohort average (34.5%), together with a **per-patient factor breakdown** showing how each input moves the estimate.
+Enter the admission-available inputs and the calculator returns the **predicted probability** of one-year competitive employment against the cohort average (34.5%), a **bootstrap 95% band** (20 refits), a **conformal reliability verdict** (90% coverage, threshold set at the most stringent racial/ethnic group so coverage holds in every group without collecting race; it abstains where a confident answer is not warranted), and a **per-patient factor breakdown** showing how each input moves the estimate.
 
-**Inputs (14):** pre-injury employment, years of education, age, injury cause, Glasgow Coma Scale, post-traumatic amnesia, time to follow commands, time to rehabilitation admission, acute-care length of stay, admission FIM motor, admission FIM cognitive, admission Disability Rating Scale, ICD-derived comorbidity burden, and prior-TBI history.
+**Inputs (7):** pre-injury employment, post-traumatic amnesia (days), years of education, age, injury cause, time to rehabilitation admission (days), and admission FIM motor score.
 
 **Race and insurance are excluded by design** and are not entered or used.
 
@@ -23,9 +23,9 @@ Enter the admission-available inputs and the calculator returns the **predicted 
 | Source | TBI Model Systems National Database (injury years 1989-2022) |
 | Population | working-age adults (16-64 y), not retired before injury |
 | Analytic cohort | 12,582 (4,345 employed; 34.5%) |
-| Algorithm | monotonically constrained gradient-boosting ensemble (184 trees), globally recalibrated |
-| Discrimination | cross-validated AUROC 0.797 |
-| Calibration | slope 1.02; intercept 0.01; integrated calibration index 0.014 |
+| Algorithm | monotonically constrained gradient-boosting ensemble (179 trees), globally recalibrated |
+| Discrimination | cross-validated AUROC 0.790 (seven-input bedside model; full 43-predictor model 0.797) |
+| Calibration | Platt recalibration on out-of-fold predictions |
 
 The model runs entirely client-side; the exported tree ensemble is included as [`model.json`](model.json) for transparency.
 
