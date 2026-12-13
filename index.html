@@ -143,7 +143,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:20px}
 
       <p class="note disclaimer"><b>Disclaimer.</b> This calculator is intended for research use only and has not undergone independent external validation. Excluding race/ethnicity does not eliminate underlying disparities in employment outcomes. The model demonstrated systematic overprediction of competitive employment among Black patients in the development cohort. Predictions should not be used to determine eligibility for, or restrict access to, rehabilitation or vocational support.</p>
 
-      <p class="note"><b>How to read this.</b> The estimate is a population probability for patients with a similar admission profile, not a certainty for one person. Leave any field blank if unknown; the model handles missing inputs directly. The 95% band shows how much the estimate varies across 20 bootstrap refits of the model. The reliability verdict uses split-conformal prediction at 90% coverage, with the threshold set to the most stringent racial/ethnic group so that coverage holds in every group without collecting race; where a confident answer is not warranted, the model abstains. Developed on TBI Model Systems data (injury years 1989–2022). Race and insurance are deliberately excluded as inputs. Estimates reflect historical employment patterns that include real socioeconomic disparity, and are not a substitute for clinical judgment.</p>
+      <p class="note"><b>How to read this.</b> The estimate is a population probability for patients with a similar admission profile, not a certainty for one person. Pre-injury employment is required; other fields can be left blank if unknown, and the model handles missing inputs directly. The reliability verdict appears once at least five of the seven inputs are entered, as for 99.7% of the development cohort. The 95% band shows how much the estimate varies across 20 bootstrap refits of the model. The reliability verdict uses split-conformal prediction at 90% coverage, with the threshold set to the most stringent racial/ethnic group so that coverage holds in every group without collecting race; where a confident answer is not warranted, the model abstains. Developed on TBI Model Systems data (injury years 1989–2022). Race and insurance are deliberately excluded as inputs. Estimates reflect historical employment patterns that include real socioeconomic disparity, and are not a substitute for clinical judgment.</p>
     </div>
   </div>
 
@@ -179,7 +179,7 @@ GROUPS.forEach((g,gi)=>{
       control=`<input type="number" step="any" data-idx="${f.idx}" placeholder="median ${f.median}" aria-label="${f.label}">
                <span class="hint">${hint} · blank = unknown</span>`;
     } else {
-      const opts=['<option value="">Unknown</option>'].concat(f.choices.map(c=>`<option value="${c.v}">${c.t}</option>`)).join("");
+      const opts=[`<option value="">${f.name==="EMPLOYMENT"?"Select (required)":"Unknown"}</option>`].concat(f.choices.map(c=>`<option value="${c.v}">${c.t}</option>`)).join("");
       control=`<select data-idx="${f.idx}" aria-label="${f.label}">${opts}</select>`;
     }
     wrap.innerHTML=`<label>${f.label}</label>${control}`;
@@ -246,8 +246,19 @@ function verdict(p){const q=EXTRAS.conformal.q;const has1=(1-p)<=q, has0=p<=q;
   if(has0&&!has1) return {c:"conf",t:"<b>Confident</b> (90% conformal level): unlikely to be competitively employed at 1 year."};
   return {c:"abst",t:"<b>Not confident.</b> At the 90% conformal level the model cannot separate the two outcomes for this profile and abstains; do not rely on this estimate."};}
 function render(){
-  const x=readVector(); const p=proba(x); const pct=Math.round(p*100);
-  pnum.textContent=pct;
+  const x=readVector(); const known=x.filter(v=>v!==null).length;
+  const bandEl=document.getElementById("band"), vEl=document.getElementById("verdict"), pctEl=document.querySelector(".probpct");
+  const empIdx=MODEL.features.find(f=>f.name==="EMPLOYMENT").idx;
+  if(x[empIdx]===null){
+    pnum.textContent="–"; pctEl.style.visibility="hidden"; marker.style.visibility="hidden";
+    descr.innerHTML="Select <b>pre-injury employment status</b> to see an estimate.";
+    bandEl.innerHTML=""; vEl.className="verdict";
+    vEl.innerHTML="The estimate, confidence band and reliability verdict appear once pre-injury employment is entered.";
+    flist.innerHTML='<div class="empty">Enter patient details to see which factors drive the estimate.</div>';
+    return;
+  }
+  const p=proba(x); const pct=Math.round(p*100);
+  pnum.textContent=pct; pctEl.style.visibility=""; marker.style.visibility="";
   marker.style.left=pct+"%";
   const base=Math.round(MODEL.prevalence*100);
   const diff=pct-base;
@@ -255,11 +266,10 @@ function render(){
   if(Math.abs(diff)<=4) phrase=`About the same as the cohort average of <b>${base}%</b>.`;
   else if(diff>0) phrase=`<b>${diff} points above</b> the cohort average of ${base}%.`;
   else phrase=`<b>${Math.abs(diff)} points below</b> the cohort average of ${base}%.`;
-  descr.innerHTML=phrase;
-  const bandEl=document.getElementById("band"), vEl=document.getElementById("verdict");
-  if(x.every(v=>v===null)){ bandEl.innerHTML=""; vEl.className="verdict"; vEl.innerHTML="Enter patient details to see the confidence band and reliability verdict."; }
-  else { const [bl,bh]=band(x); bandEl.innerHTML=`Bootstrap 95% band: <b>${Math.round(bl*100)}–${Math.round(bh*100)}%</b>`;
-         const vd=verdict(p); vEl.className="verdict "+vd.c; vEl.innerHTML=vd.t; }
+  descr.innerHTML=phrase+(known<7?` <span style="color:var(--muted)">Based on ${known} of 7 inputs.</span>`:"");
+  const [bl,bh]=band(x); bandEl.innerHTML=`Bootstrap 95% band: <b>${Math.round(bl*100)}–${Math.round(bh*100)}%</b>`;
+  if(known<5){ vEl.className="verdict"; vEl.innerHTML="Enter at least five of the seven inputs for a reliability verdict."; }
+  else { const vd=verdict(p); vEl.className="verdict "+vd.c; vEl.innerHTML=vd.t; }
 
   const cs=explain(x);
   if(!cs.length){ flist.innerHTML='<div class="empty">Enter patient details to see which factors drive the estimate.</div>'; return; }

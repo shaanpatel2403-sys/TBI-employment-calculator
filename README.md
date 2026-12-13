@@ -12,7 +12,7 @@ A self-contained web calculator that estimates the probability of **return to co
 
 Enter the admission-available inputs and the calculator returns the **predicted probability** of one-year competitive employment against the cohort average (34.5%), a **bootstrap 95% band** (20 refits), a **conformal reliability verdict** (90% coverage, threshold set at the most stringent racial/ethnic group so coverage holds in every group without collecting race; it abstains where a confident answer is not warranted), and a **per-patient factor breakdown** showing how each input moves the estimate.
 
-**Inputs (7):** pre-injury employment, post-traumatic amnesia (days), years of education, age, injury cause, time to rehabilitation admission (days), and admission FIM motor score.
+**Inputs (7):** pre-injury employment, post-traumatic amnesia (days), years of education, age, injury cause, time to rehabilitation admission (days), and admission FIM motor score. Pre-injury employment is required; other inputs may be left blank, and the reliability verdict appears once at least five of the seven are entered.
 
 **Race and insurance are excluded by design** and are not entered or used.
 
